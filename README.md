@@ -1,6 +1,6 @@
 # RAG PDF Summarizer
 
-A Retrieval-Augmented Generation (RAG) application that summarizes PDF documents and answers questions about their content. The system combines local vector search with a hosted LLM to produce grounded, context-aware responses.
+A lightweight Retrieval-Augmented Generation (RAG) application that summarizes PDF documents and answers questions about their content. The system combines local vector search with a hosted LLM to produce grounded, context-aware responses.
 
 ## Overview
 
@@ -36,6 +36,20 @@ PDF upload → text extraction → chunking → embedding → FAISS index
                                         query → retrieve top-k chunks → Groq LLM → response
 ```
 
+## Project structure
+
+```
+rag-pdf-summarizer/
+├── app.py               # Main Streamlit application (RAG pipeline + UI)
+├── requirements.txt     # Python dependencies
+├── .env                 # Local Groq API key (gitignored, not committed)
+└── README.md            # Project documentation
+```
+
+## Live demo
+
+🔗 **Live Demo:** [https://rag-pdf-summarizer-s9ed75u7pj4egzvbdcarnf.streamlit.app/]
+
 ## How to run
 
 ### Prerequisites
@@ -68,3 +82,10 @@ PDF upload → text extraction → chunking → embedding → FAISS index
    ```
 
 5. Open the local URL Streamlit provides (typically `http://localhost:8501`), upload a PDF, and generate a summary or ask questions.
+
+## Design decisions
+
+- **Local embeddings, hosted generation** — embedding runs locally via `sentence-transformers`, avoiding per-chunk API costs. The Groq API is used only at generation time, where its inference speed is most valuable.
+- **No orchestration framework** — the pipeline is implemented manually to keep every step (chunking, embedding, retrieval, prompting) explicit and auditable, rather than abstracted behind a framework.
+- **In-memory FAISS index** — sufficient for single-document, single-session use. A production deployment would persist the index or use a managed vector database (e.g., Pinecone, Chroma) to support multiple documents and users.
+
